@@ -8,104 +8,97 @@
 </head>
 <body>
     <div class="app-wrapper">
-        <header class="app-header">
-            <div class="header-content">
-                <h1 class="app-title">Meme Generator</h1>
-                <p class="app-subtitle">Create custom memes with ease</p>
-            </div>
-        </header>
-
-        <main class="main-content">
-            <div class="workspace">
+        <!-- Left Sidebar - Meme Selection -->
+        <aside class="left-sidebar">
+            <div class="sidebar-content">
                 <section class="templates-section">
-                    <h2 class="section-title">Template Images</h2>
+                    <h2 class="section-title">Templates</h2>
                     <div class="templates-grid" id="templates-grid"></div>
                 </section>
 
                 <section class="upload-area">
                     <label for="image-upload" class="upload-label">
-                        <svg class="upload-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="upload-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
-                        <span class="upload-text">Upload Your Own Image</span>
-                        <span class="upload-hint">Click or drag and drop</span>
+                        <span class="upload-text">Upload</span>
                         <input type="file" id="image-upload" accept="image/*" hidden>
                     </label>
                 </section>
+            </div>
+        </aside>
 
-                <section class="canvas-section">
-                    <div class="canvas-wrapper">
-                        <canvas id="meme-canvas"></canvas>
-                        <div class="canvas-placeholder" id="canvas-placeholder">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                            <p>Upload an image to get started</p>
+        <!-- Main Canvas Area -->
+        <main class="canvas-area">
+            <div class="canvas-wrapper">
+                <canvas id="meme-canvas"></canvas>
+                <div class="canvas-placeholder" id="canvas-placeholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <p>Select a template or upload an image</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Utility Bar -->
+        <div class="bottom-bar">
+            <div class="bottom-bar-content">
+                <div class="utility-group">
+                    <div class="form-group compact">
+                        <label for="text-input" class="form-label">Edit Text</label>
+                        <textarea id="text-input" class="form-input form-textarea compact" placeholder="Select a text box to edit..." rows="1"></textarea>
+                    </div>
+                    
+                    <div class="form-group compact">
+                        <label for="font-size" class="form-label">
+                            Size
+                            <span class="value-display" id="font-size-value">40</span>
+                        </label>
+                        <input type="range" id="font-size" class="slider compact" min="20" max="100" value="40">
+                    </div>
+                    
+                    <div class="color-group compact">
+                        <div class="form-group compact">
+                            <label for="text-color" class="form-label">Text</label>
+                            <input type="color" id="text-color" value="#ffffff" class="color-input compact">
+                        </div>
+                        <div class="form-group compact">
+                            <label for="border-color" class="form-label">Border</label>
+                            <input type="color" id="border-color" value="#000000" class="color-input compact">
                         </div>
                     </div>
-                </section>
-            </div>
-
-            <aside class="sidebar">
-                <div class="sidebar-content">
-                    <section class="control-section">
-                        <h2 class="section-title">Add Text</h2>
-                        <div class="form-group">
-                            <label for="text-input" class="form-label">Text Content</label>
-                            <textarea id="text-input" class="form-input form-textarea" placeholder="Enter your meme text&#10;Press Enter for new lines" rows="3"></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label for="font-size" class="form-label">
-                                Font Size
-                                <span class="value-display" id="font-size-value">40</span>
-                            </label>
-                            <input type="range" id="font-size" class="slider" min="20" max="100" value="40">
-                        </div>
-                        <div class="color-group">
-                            <div class="form-group">
-                                <label for="text-color" class="form-label">Text Color</label>
-                                <div class="color-input-wrapper">
-                                    <input type="color" id="text-color" value="#ffffff" class="color-input">
-                                    <span class="color-value" id="text-color-value">#ffffff</span>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="border-color" class="form-label">Border Color</label>
-                                <div class="color-input-wrapper">
-                                    <input type="color" id="border-color" value="#000000" class="color-input">
-                                    <span class="color-value" id="border-color-value">#000000</span>
-                                </div>
-                            </div>
-                        </div>
-                        <button id="add-text-btn" class="btn btn-primary">
-                            <span>Add Text to Canvas</span>
-                        </button>
-                    </section>
-
-                    <section class="control-section">
-                        <h2 class="section-title">Text Boxes</h2>
-                        <div class="text-boxes-container">
-                            <ul id="text-boxes-list" class="text-boxes-list"></ul>
-                        </div>
-                    </section>
-
-                    <section class="control-section">
-                        <button id="download-btn" class="btn btn-download" disabled>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                            <span>Download Meme</span>
-                        </button>
-                    </section>
+                    
+                    <button id="add-text-btn" class="btn btn-primary compact">
+                        <span>Add Text Box</span>
+                    </button>
                 </div>
-            </aside>
-        </main>
+
+                <div class="utility-group">
+                    <div class="text-boxes-container compact">
+                        <div class="text-boxes-header">
+                            <span class="text-boxes-title">Text Boxes</span>
+                        </div>
+                        <ul id="text-boxes-list" class="text-boxes-list compact"></ul>
+                    </div>
+                </div>
+
+                <div class="utility-group">
+                    <button id="download-btn" class="btn btn-download compact" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
