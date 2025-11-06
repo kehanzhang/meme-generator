@@ -23,10 +23,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Node modules (if you add them later)
+# Node modules
 node_modules/
 
-# Build outputs
+# Next.js build outputs
+.next/
+out/
 dist/
 build/
 *.min.js
@@ -36,4 +38,16 @@ build/
 .env
 .env.local
 .env.*.local
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Old files (backup)
+index-old.html
+script-old.js
+style-old.css
 
