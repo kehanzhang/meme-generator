@@ -46,7 +46,7 @@ A full-stack meme generator built with Next.js and InstantDB. Create memes, post
 
 3. Create a `.env.local` file with your InstantDB app ID:
    ```
-   NEXT_PUBLIC_INSTANTDB_APP_ID=your-app-id-here
+   NEXT_PUBLIC_INSTANT_APP_ID=your-app-id-here
    ```
 
 4. Run the development server:

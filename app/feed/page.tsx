@@ -21,6 +21,7 @@ export default function FeedPage() {
   });
 
   const [votedMemes, setVotedMemes] = useState<Set<string>>(new Set());
+  const [votingInProgress, setVotingInProgress] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (data?.memes && user) {
@@ -41,37 +42,56 @@ export default function FeedPage() {
       return;
     }
 
-    const hasVoted = votedMemes.has(memeId);
+    // Prevent duplicate votes while one is in progress
+    if (votingInProgress.has(memeId)) {
+      return;
+    }
 
-    if (hasVoted) {
-      // Unvote: find and delete the vote
+    // Mark as voting in progress
+    setVotingInProgress((prev) => new Set(prev).add(memeId));
+
+    try {
+      // Always check the actual data for existing vote
       const meme = data?.memes.find((m: any) => m.id === memeId);
-      const userVote = meme?.votes?.find((v: any) => v.user?.id === user.id);
-      
-      if (userVote) {
+      const existingVote = meme?.votes?.find((v: any) => v.user?.id === user.id);
+
+      if (existingVote) {
+        // Unvote: delete the vote
         await db.transact([
-          db.tx.votes[userVote.id].delete(),
+          db.tx.votes[existingVote.id].delete(),
         ]);
         setVotedMemes((prev) => {
           const newSet = new Set(prev);
           newSet.delete(memeId);
           return newSet;
         });
-      }
-    } else {
-      // Vote: create new vote
-      try {
+      } else {
+        // Vote: create new vote with composite key to prevent duplicates
         const voteId = id();
+        const userMemeKey = `${user.id}_${memeId}`;
         await db.transact([
           db.tx.votes[voteId].update({
             createdAt: Date.now(),
+            userMemeKey: userMemeKey,
           }).link({ meme: memeId, user: user.id }),
         ]);
         setVotedMemes((prev) => new Set(prev).add(memeId));
-      } catch (error) {
-        console.error("Failed to vote:", error);
-        alert("Failed to vote. Please try again.");
       }
+    } catch (error: any) {
+      // Silently handle duplicate vote errors (unique constraint on userMemeKey)
+      if (error?.message?.includes("unique") || error?.message?.includes("duplicate") || error?.message?.includes("userMemeKey")) {
+        console.log("Vote already exists (caught by unique constraint)");
+        return;
+      }
+      console.error("Failed to vote:", error);
+      alert("Failed to vote. Please try again.");
+    } finally {
+      // Clear voting in progress
+      setVotingInProgress((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(memeId);
+        return newSet;
+      });
     }
   };
 
@@ -154,11 +174,12 @@ export default function FeedPage() {
                   <div>
                     <p className="meme-caption">{meme.caption}</p>
                     <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>
-                      by {meme.owner?.email || "Anonymous"}
+                      by {meme.authorEmail || "Anonymous"}
                     </p>
                   </div>
                   <button
                     onClick={() => handleVote(meme.id)}
+                    disabled={votingInProgress.has(meme.id)}
                     className={`vote-button ${votedMemes.has(meme.id) ? "voted" : ""}`}
                   >
                     <svg width="16" height="16" viewBox="0 0 24 24" fill={votedMemes.has(meme.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">

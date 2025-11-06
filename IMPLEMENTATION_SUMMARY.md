@@ -138,7 +138,7 @@ npm start
 ```bash
 vercel
 ```
-Don't forget to add `NEXT_PUBLIC_INSTANTDB_APP_ID` environment variable!
+Don't forget to add `NEXT_PUBLIC_INSTANT_APP_ID` environment variable!
 
 ## What Works
 

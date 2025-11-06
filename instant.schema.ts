@@ -1,61 +1,88 @@
-import { i } from "@instantdb/react";
+// Docs: https://www.instantdb.com/docs/modeling-data
 
-// Define the schema for the meme app
-const graph = i.graph(
-  {
-    users: i.entity({
-      email: i.string().unique().indexed(),
-      createdAt: i.number(),
+import { i } from "@instantdb/core";
+
+const _schema = i.schema({
+  entities: {
+    "$files": i.entity({
+      "path": i.string().unique().indexed(),
+      "url": i.string().optional(),
     }),
-    memes: i.entity({
-      caption: i.string(),
-      imagePath: i.string(),
-      imageUrl: i.string(),
-      createdAt: i.number(),
+    "$users": i.entity({
+      "email": i.string().unique().indexed().optional(),
+      "imageURL": i.string().optional(),
+      "type": i.string().optional(),
     }),
-    votes: i.entity({
-      createdAt: i.number(),
+    "memes": i.entity({
+      "caption": i.string(),
+      "imagePath": i.string(),
+      "imageUrl": i.string(),
+      "createdAt": i.number(),
+      "authorEmail": i.string().optional(),
+    }),
+    "votes": i.entity({
+      "createdAt": i.number(),
+      "userMemeKey": i.string().unique(), // Composite key: userId_memeId
     }),
   },
-  {
-    userMemes: {
-      forward: {
-        on: "memes",
-        has: "one",
-        label: "owner",
+  links: {
+    "$usersLinkedPrimaryUser": {
+      "forward": {
+        "on": "$users",
+        "has": "one",
+        "label": "linkedPrimaryUser",
+        "onDelete": "cascade"
       },
-      reverse: {
-        on: "users",
-        has: "many",
-        label: "memes",
-      },
+      "reverse": {
+        "on": "$users",
+        "has": "many",
+        "label": "linkedGuestUsers"
+      }
     },
-    memeVotes: {
-      forward: {
-        on: "votes",
-        has: "one",
-        label: "meme",
+    "memeOwner": {
+      "forward": {
+        "on": "memes",
+        "has": "one",
+        "label": "owner"
       },
-      reverse: {
-        on: "memes",
-        has: "many",
-        label: "votes",
-      },
+      "reverse": {
+        "on": "$users",
+        "has": "many",
+        "label": "ownedMemes"
+      }
     },
-    userVotes: {
-      forward: {
-        on: "votes",
-        has: "one",
-        label: "user",
+    "voteToMeme": {
+      "forward": {
+        "on": "votes",
+        "has": "one",
+        "label": "meme"
       },
-      reverse: {
-        on: "users",
-        has: "many",
-        label: "votes",
-      },
+      "reverse": {
+        "on": "memes",
+        "has": "many",
+        "label": "votes"
+      }
     },
-  }
-);
+    "voteToUser": {
+      "forward": {
+        "on": "votes",
+        "has": "one",
+        "label": "user"
+      },
+      "reverse": {
+        "on": "$users",
+        "has": "many",
+        "label": "votesGiven"
+      }
+    }
+  },
+  rooms: {}
+});
 
-export default graph;
+// This helps Typescript display nicer intellisense
+type _AppSchema = typeof _schema;
+interface AppSchema extends _AppSchema {}
+const schema: AppSchema = _schema;
 
+export type { AppSchema }
+export default schema;

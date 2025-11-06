@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/db";
 
@@ -14,10 +14,11 @@ export default function LoginPage() {
   const { user } = db.useAuth();
 
   // Redirect if already logged in
-  if (user) {
-    router.push("/");
-    return null;
-  }
+  useEffect(() => {
+    if (user) {
+      router.push("/");
+    }
+  }, [user, router]);
 
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
