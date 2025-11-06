@@ -22,6 +22,7 @@ export default function FeedPage() {
 
   const [votedMemes, setVotedMemes] = useState<Set<string>>(new Set());
   const [votingInProgress, setVotingInProgress] = useState<Set<string>>(new Set());
+  const [fullscreenMeme, setFullscreenMeme] = useState<any | null>(null);
 
   useEffect(() => {
     if (data?.memes && user) {
@@ -34,6 +35,16 @@ export default function FeedPage() {
       setVotedMemes(voted);
     }
   }, [data, user]);
+
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && fullscreenMeme) {
+        setFullscreenMeme(null);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [fullscreenMeme]);
 
   const handleVote = async (memeId: string) => {
     if (!user) {
@@ -169,6 +180,8 @@ export default function FeedPage() {
                   src={meme.imageUrl}
                   alt={meme.caption}
                   className="meme-image"
+                  onClick={() => setFullscreenMeme(meme)}
+                  style={{ cursor: "pointer" }}
                 />
                 <div className="meme-footer">
                   <div>
@@ -178,7 +191,10 @@ export default function FeedPage() {
                     </p>
                   </div>
                   <button
-                    onClick={() => handleVote(meme.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleVote(meme.id);
+                    }}
                     disabled={votingInProgress.has(meme.id)}
                     className={`vote-button ${votedMemes.has(meme.id) ? "voted" : ""}`}
                   >
@@ -194,6 +210,50 @@ export default function FeedPage() {
           </div>
         )}
       </div>
+
+      {fullscreenMeme && (
+        <div
+          className="fullscreen-overlay"
+          onClick={() => setFullscreenMeme(null)}
+        >
+          <div className="fullscreen-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="fullscreen-close"
+              onClick={() => setFullscreenMeme(null)}
+              aria-label="Close"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+            <img
+              src={fullscreenMeme.imageUrl}
+              alt={fullscreenMeme.caption}
+              className="fullscreen-image"
+            />
+            <div className="fullscreen-footer">
+              <div>
+                <p className="fullscreen-caption">{fullscreenMeme.caption}</p>
+                <p className="fullscreen-author">
+                  by {fullscreenMeme.authorEmail || "Anonymous"}
+                </p>
+              </div>
+              <button
+                onClick={() => handleVote(fullscreenMeme.id)}
+                disabled={votingInProgress.has(fullscreenMeme.id)}
+                className={`vote-button ${votedMemes.has(fullscreenMeme.id) ? "voted" : ""}`}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill={votedMemes.has(fullscreenMeme.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                  <path d="M7 10v12"></path>
+                  <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"></path>
+                </svg>
+                <span>{fullscreenMeme.votes?.length || 0}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
